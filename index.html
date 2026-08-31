@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gongmya11 | Bio Link Portfolio</title>
+    <meta name="description" content="Official guns.lol style aesthetic portfolio and bio link page for gongmya11.">
+    <meta name="theme-color" content="#09090b">
+    
+    <!-- Open Graph / Social Media Preview -->
+    <meta property="og:title" content="gongmya11 | Bio Link Portfolio">
+    <meta property="og:description" content="✦ Full-Stack Developer & Tech Enthusiast ✦">
+    <meta property="og:image" content="./avt.jpg">
+    <meta property="og:type" content="website">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="icon" type="image/jpeg" href="./avt.jpg">
+</head>
+<body>
+
+    <!-- Fullscreen Video Background -->
+    <div id="bg-video-container">
+        <video id="bg-video" autoplay loop muted playsinline preload="auto">
+            <source src="./gameseg.mp4" type="video/mp4">
+        </video>
+        <div class="bg-overlay"></div>
+    </div>
+
+    <!-- Particle Canvas Layer -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Click to Enter Overlay Screen -->
+    <div id="enter-overlay">
+        <div class="enter-content">
+            <div class="enter-icon"><i class="fa-solid fa-crosshair"></i></div>
+            <div class="enter-text" id="enter-title">Click to enter</div>
+            <div class="enter-subtext">Tap anywhere to un-mute music & explore</div>
+        </div>
+    </div>
+
+    <!-- Floating Top-Right Audio Toggle -->
+    <button id="audio-toggle-fixed" title="Toggle Music">
+        <i class="fa-solid fa-volume-xmark" id="fixed-audio-icon"></i>
+    </button>
+
+    <!-- Main Portfolio Card Centered -->
+    <div class="main-wrapper">
+        <div class="card-container" id="profile-card">
+            
+            <!-- Avatar Section -->
+            <div class="avatar-wrapper">
+                <img src="./avt.jpg" alt="Avatar" class="avatar-img" id="user-avatar">
+                <div class="avatar-ring"></div>
+                <div class="status-indicator" id="status-dot"></div>
+            </div>
+
+            <!-- Profile Info Section -->
+            <div class="profile-info">
+                <h1 class="display-name" id="user-display-name">gongmya11</h1>
+                
+                <!-- Dynamic Badges -->
+                <div class="badges-container" id="badges-wrapper">
+                    <!-- Badges injected by JavaScript -->
+                </div>
+
+                <!-- Bio Text -->
+                <p class="profile-bio" id="user-bio">
+                    ✦ Full-Stack Developer & Tech Enthusiast ✦
+                </p>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <!-- Social Links List -->
+            <div class="social-list" id="social-links-wrapper">
+                <!-- Social buttons injected by JavaScript -->
+            </div>
+
+            <!-- Custom Music Player Widget -->
+            <div class="music-player">
+                <div class="player-info">
+                    <div class="album-art"><i class="fa-solid fa-music"></i></div>
+                    <div class="track-details">
+                        <span class="track-title" id="song-title">Lofi Beats</span>
+                        <span class="track-artist" id="song-artist">Aesthetic Vibe</span>
+                    </div>
+                </div>
+                <div class="player-controls">
+                    <div class="equalizer-bars" id="equalizer">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                    <button class="play-btn" id="play-pause-btn" title="Play/Pause">
+                        <i class="fa-solid fa-play" id="play-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer & Stats -->
+            <div class="card-footer">
+                <div class="views-counter">
+                    <i class="fa-solid fa-eye"></i>
+                    <span id="view-count">1,337</span> views
+                </div>
+                <a href="https://guns.lol" target="_blank" rel="noopener" class="brand-tag">
+                    guns.lol style
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Copy Toast Notification -->
+    <div id="toast">
+        <i class="fa-solid fa-circle-check" style="color: #00ff88;"></i>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Hidden Audio Player -->
+    <audio id="bg-music" loop preload="auto"></audio>
+    <audio id="click-sfx" preload="auto"></audio>
+
+    <!-- Load Configuration & Logic Scripts -->
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>

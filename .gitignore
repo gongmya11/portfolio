@@ -1,0 +1,14 @@
+# Personal Media Files (Not tracked in repository)
+avt.jpg
+gameseg.mp4
+*.mp4
+*.jpg
+*.jpeg
+*.png
+*.mp3
+
+# IDE & OS System files
+.DS_Store
+Thumbs.db
+node_modules/
+.env
