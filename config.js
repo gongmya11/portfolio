@@ -1,6 +1,6 @@
 /**
  * Guns.lol Style Portfolio Configuration
- * Easily modify your profile details, links, theme, media, 3D visualizers, Windows XP stories, and iPod playlist here!
+ * Easily modify your profile details, links, theme, media, 3D visualizers, and iPod playlist here!
  */
 const CONFIG = {
     // Basic Profile Information
@@ -8,7 +8,7 @@ const CONFIG = {
         username: "gongmya11",
         displayName: "gongmya11",
         avatarUrl: "./avt.jpg", // Path to avatar image
-        bio: "✦ Full-Stack Developer & Tech Enthusiast ✦\nBuilding aesthetic web experiences.",
+        bio: "✦ Full-Stack Developer & Tech Enthusiast ✦\nCrafting aesthetic 3D web experiences.",
         status: {
             text: "Coding something cool...",
             indicatorColor: "#00ff88" // Online green indicator
@@ -17,42 +17,11 @@ const CONFIG = {
         badges: [
             { name: "Verified", icon: "fa-solid fa-circle-check", color: "#00b0ff", title: "Verified Account" },
             { name: "Developer", icon: "fa-solid fa-code", color: "#ab47bc", title: "Full-Stack Developer" },
-            { name: "XP Story", icon: "fa-solid fa-book-open", color: "#ff9800", title: "Read Windows XP Story", action: "openStoryModal" },
-            { name: "My PC", icon: "fa-solid fa-desktop", color: "#4caf50", title: "View System Specs", action: "openPcModal" }
+            { name: "VIP", icon: "fa-solid fa-crown", color: "#ffd700", title: "VIP Member" },
+            { name: "Guns.lol", icon: "fa-solid fa-crosshair", color: "#ff2a6d", title: "Guns.lol Premium" }
         ],
         // View counter (Simulated or initial count)
         views: 1337
-    },
-
-    // Windows XP Retro Story & PC Content
-    xpStory: {
-        title: "Chuyện thật của gongmya11 (Wordpad - Windows XP)",
-        subtitle: "Nhật ký & Kỷ niệm công nghệ tuổi thơ",
-        icon: "https://cdn.prod.website-files.com/68b2ace59d6cf033962cdda6/68cea168535cef7be0fa547e_Wordpad.avif",
-        stories: [
-            {
-                heading: "💻 Máy tính đầu tiên & Windows XP",
-                content: "Bắt đầu tiếp xúc với máy tính từ nhỏ với hệ điều hành Windows XP huyền thoại và màn hình lồi CRT. Mê mẩn âm thanh khởi động Windows XP và hình nền Bliss hòn đảo xanh."
-            },
-            {
-                heading: "🎧 Đam mê âm nhạc & iPod Shuffle",
-                content: "Luôn mang theo chiếc máy nghe nhạc MP3 nhỏ gọn, chăm chỉ chép nhạc mới mỗi tuần và nghe nhạc lofi / rap hàng giờ liền."
-            },
-            {
-                heading: "⚡ Hành trình lập trình Full-Stack",
-                content: "Tự tìm tòi viết những dòng code HTML, CSS, JavaScript đầu tiên và dần xây dựng nên những sản phẩm web 3D đầy tính nghệ thuật."
-            }
-        ]
-    },
-
-    xpPC: {
-        title: "Máy tính của gongmya11 - System Properties",
-        icon: "https://cdn.prod.website-files.com/68b2ace59d6cf033962cdda6/68cec2ced913fc58d6250959_My%20Computer.avif",
-        os: "Guns.lol 3D OS (Windows XP Edition)",
-        processor: "Neural AI Core @ 4.20GHz",
-        memory: "64 GB High-Speed RAM",
-        graphics: "Three.js WebGL 3D Shader Engine",
-        status: "System Active & Operational 🟢"
     },
 
     // Three.js 3D WebGL Background Visualizer
@@ -60,7 +29,7 @@ const CONFIG = {
         enabled: true,
         // Mode options: 'cyberConstellation' | 'audioReactive' | 'wireframeShapes'
         mode: "cyberConstellation",
-        particleCount: 160,
+        particleCount: 180,
         shapeCount: 14,
         primaryColor: "#a855f7",    // Neon purple glow
         secondaryColor: "#06b6d4",  // Neon cyan glow
@@ -69,7 +38,7 @@ const CONFIG = {
         wireframeRotationSpeed: 0.008
     },
 
-    // Background & Visual Media + iPod Playlist
+    // Background & Visual Media + Multi-Track iPod Playlist
     media: {
         // Video background file in workspace
         videoBackground: "./gameseg.mp4",
@@ -107,6 +76,7 @@ const CONFIG = {
     },
 
     // Social Media Links & Actions
+    // `copyOnClick: true` will copy `value` to clipboard (ideal for Discord tags)
     socialLinks: [
         {
             name: "GitHub",
@@ -124,20 +94,6 @@ const CONFIG = {
             description: "Click to copy Discord Tag"
         },
         {
-            name: "Chuyện Tuổi Thơ",
-            icon: "fa-solid fa-file-lines",
-            action: "openStoryModal",
-            color: "#ffaa00",
-            description: "Mở nhật ký Windows XP"
-        },
-        {
-            name: "Thông Số PC",
-            icon: "fa-solid fa-desktop",
-            action: "openPcModal",
-            color: "#00e676",
-            description: "Mở My Computer Specs"
-        },
-        {
             name: "Facebook",
             icon: "fa-brands fa-facebook",
             url: "https://facebook.com",
@@ -150,6 +106,20 @@ const CONFIG = {
             url: "https://instagram.com",
             color: "#E4405F",
             description: "Follow my photos"
+        },
+        {
+            name: "Telegram",
+            icon: "fa-brands fa-telegram",
+            url: "https://t.me",
+            color: "#24A1DE",
+            description: "Message me on Telegram"
+        },
+        {
+            name: "TikTok",
+            icon: "fa-brands fa-tiktok",
+            url: "https://tiktok.com",
+            color: "#00f2fe",
+            description: "Watch my TikToks"
         }
     ]
 };

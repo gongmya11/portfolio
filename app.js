@@ -1,5 +1,5 @@
 /**
- * Guns.lol Style Portfolio Logic with Three.js 3D Engine, Windows XP Modals & iPod Multi-Track Player
+ * Guns.lol Style Portfolio Logic with Three.js 3D Engine & iPod Multi-Track Music Player
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -39,17 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const toast = document.getElementById('toast');
     const toastMessage = document.getElementById('toast-message');
 
-    // Windows XP Modals
-    const xpStoryModal = document.getElementById('xp-story-modal');
-    const xpStoryClose = document.getElementById('xp-story-close');
-    const xpStoryContent = document.getElementById('xp-story-content');
-    const xpStoryTitleText = document.getElementById('xp-story-title-text');
-
-    const xpPcModal = document.getElementById('xp-pc-modal');
-    const xpPcClose = document.getElementById('xp-pc-close');
-    const xpPcOk = document.getElementById('xp-pc-ok');
-    const xpPcDetails = document.getElementById('xp-pc-details');
-
     let isAudioPlaying = false;
     let currentTrackIndex = 0;
     let playlist = [];
@@ -81,13 +70,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 badgeEl.className = 'badge-pill';
                 badgeEl.title = badge.title || badge.name;
                 badgeEl.innerHTML = `<i class="${badge.icon}" style="color: ${badge.color || '#fff'}"></i><span>${badge.name}</span>`;
-                
-                badgeEl.addEventListener('click', () => {
-                    playClickSound();
-                    if (badge.action === 'openStoryModal') openStoryModal();
-                    else if (badge.action === 'openPcModal') openPcModal();
-                });
-
                 badgesWrapper.appendChild(badgeEl);
             });
         }
@@ -101,9 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.style.setProperty('--btn-glow', link.color || 'rgba(168, 85, 247, 0.35)');
                 
                 const isCopy = link.copyOnClick;
-                const isAction = !!link.action;
-
-                if (!isCopy && !isAction && link.url) {
+                if (!isCopy && link.url) {
                     btn.href = link.url;
                     btn.target = '_blank';
                     btn.rel = 'noopener noreferrer';
@@ -122,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </div>
                     <div class="social-arrow">
-                        <i class="${isCopy ? 'fa-regular fa-copy' : (isAction ? 'fa-solid fa-folder-open' : 'fa-solid fa-arrow-up-right-from-square')}"></i>
+                        <i class="${isCopy ? 'fa-regular fa-copy' : 'fa-solid fa-arrow-up-right-from-square'}"></i>
                     </div>
                 `;
 
@@ -131,10 +111,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (isCopy) {
                         e.preventDefault();
                         copyToClipboard(link.value || link.name, `${link.name} copied to clipboard!`);
-                    } else if (isAction) {
-                        e.preventDefault();
-                        if (link.action === 'openStoryModal') openStoryModal();
-                        else if (link.action === 'openPcModal') openPcModal();
                     }
                 });
 
@@ -172,9 +148,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (CONFIG.theme && CONFIG.theme.primaryColor) {
             document.documentElement.style.setProperty('--primary', CONFIG.theme.primaryColor);
         }
-
-        // Render Windows XP Modal Content
-        initXpModals();
     }
 
     // Load Track by Playlist Index
@@ -193,90 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
         bgAudio.src = track.src;
         if (isAudioPlaying) {
             bgAudio.play().catch(() => {});
-        }
-    }
-
-    // Windows XP Modal Logic
-    function initXpModals() {
-        // Render Story Modal Content
-        if (CONFIG.xpStory) {
-            xpStoryTitleText.textContent = CONFIG.xpStory.title || "Wordpad - Windows XP";
-            let html = '';
-            if (CONFIG.xpStory.stories && CONFIG.xpStory.stories.length > 0) {
-                CONFIG.xpStory.stories.forEach(story => {
-                    html += `<h3>${story.heading}</h3><p>${story.content}</p>`;
-                });
-            }
-            xpStoryContent.innerHTML = html;
-        }
-
-        // Render PC Modal Content
-        if (CONFIG.xpPC) {
-            xpPcDetails.innerHTML = `
-                <p><strong>System:</strong> ${CONFIG.xpPC.os}</p>
-                <p><strong>Processor:</strong> ${CONFIG.xpPC.processor}</p>
-                <p><strong>Memory:</strong> ${CONFIG.xpPC.memory}</p>
-                <p><strong>Graphics:</strong> ${CONFIG.xpPC.graphics}</p>
-                <p><strong>Status:</strong> ${CONFIG.xpPC.status}</p>
-            `;
-        }
-
-        // Event Listeners for Closing
-        xpStoryClose.addEventListener('click', closeStoryModal);
-        xpPcClose.addEventListener('click', closePcModal);
-        xpPcOk.addEventListener('click', closePcModal);
-
-        // Make Windows Draggable
-        makeDraggable(xpStoryModal, document.getElementById('xp-story-header'));
-        makeDraggable(xpPcModal, document.getElementById('xp-pc-header'));
-    }
-
-    function openStoryModal() {
-        xpStoryModal.classList.add('active');
-    }
-    function closeStoryModal() {
-        playClickSound();
-        xpStoryModal.classList.remove('active');
-    }
-
-    function openPcModal() {
-        xpPcModal.classList.add('active');
-    }
-    function closePcModal() {
-        playClickSound();
-        xpPcModal.classList.remove('active');
-    }
-
-    // Draggable Window Function
-    function makeDraggable(modalEl, headerEl) {
-        let posX = 0, posY = 0, mouseX = 0, mouseY = 0;
-        
-        if (!headerEl) return;
-        headerEl.onmousedown = dragMouseDown;
-
-        function dragMouseDown(e) {
-            e.preventDefault();
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            document.onmouseup = closeDragElement;
-            document.onmousemove = elementDrag;
-        }
-
-        function elementDrag(e) {
-            e.preventDefault();
-            posX = mouseX - e.clientX;
-            posY = mouseY - e.clientY;
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            
-            modalEl.style.top = (modalEl.offsetTop - posY) + "px";
-            modalEl.style.left = (modalEl.offsetLeft - posX) + "px";
-            modalEl.style.transform = 'none'; // Clear translate calculation
-        }
-
-        function closeDragElement() {
-            document.onmouseup = null;
-            document.onmousemove = null;
         }
     }
 
@@ -427,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
         // Create 3D Particle Starfield
-        const particleCount = CONFIG.threejs.particleCount || 150;
+        const particleCount = CONFIG.threejs.particleCount || 180;
         const particleGeometry = new THREE.BufferGeometry();
         const positions = new Float32Array(particleCount * 3);
 
@@ -441,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const particleMaterial = new THREE.PointsMaterial({
             color: new THREE.Color(CONFIG.threejs.primaryColor || '#a855f7'),
-            size: 0.8,
+            size: 0.85,
             transparent: true,
             opacity: 0.75,
             blending: THREE.AdditiveBlending
@@ -452,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Floating 3D Polyhedrons
         const shapesGroup = new THREE.Group();
-        const shapeCount = CONFIG.threejs.shapeCount || 12;
+        const shapeCount = CONFIG.threejs.shapeCount || 14;
         const geometries = [
             new THREE.IcosahedronGeometry(1.5, 0),
             new THREE.OctahedronGeometry(1.4, 0),
@@ -534,7 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
             particleSystem.rotation.y = elapsedTime * 0.05;
             particleSystem.rotation.x = elapsedTime * 0.03;
             if (audioBass > 0) {
-                particleMaterial.size = 0.8 + audioBass * 0.6;
+                particleMaterial.size = 0.85 + audioBass * 0.6;
             }
 
             shapeObjects.forEach(mesh => {
