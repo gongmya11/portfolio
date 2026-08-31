@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize Profile & Playlist Details
     function initProfile() {
-        document.title = `${CONFIG.profile.displayName} | Guns.lol 3D Portfolio`;
+        document.title = `${CONFIG.profile.displayName} | About Me & Social Links`;
         
         userAvatar.src = CONFIG.profile.avatarUrl;
         userAvatar.onerror = () => { userAvatar.src = 'https://via.placeholder.com/150'; };

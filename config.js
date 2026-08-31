@@ -1,33 +1,32 @@
 /**
- * Guns.lol Style Portfolio Configuration
- * Easily modify your profile details, links, theme, media, 3D visualizers, and iPod playlist here!
+ * Guns.lol Style About Me & Social Links Configuration
+ * Easily modify your personal details, bio, social links, theme, media, and playlist here!
  */
 const CONFIG = {
-    // Basic Profile Information
+    // Basic Profile & About Me Information
     profile: {
         username: "gongmya11",
         displayName: "gongmya11",
         avatarUrl: "./avt.jpg", // Path to avatar image
-        bio: "✦ Full-Stack Developer & Tech Enthusiast ✦\nCrafting aesthetic 3D web experiences.",
+        bio: "✦ Welcome to my space! ✦\nTech enthusiast, developer & gamer. Connect with me across my social profiles below.",
         status: {
-            text: "Coding something cool...",
+            text: "Exploring new things...",
             indicatorColor: "#00ff88" // Online green indicator
         },
-        // Profile Badges (Icons: FontAwesome class names)
+        // Profile Badges
         badges: [
             { name: "Verified", icon: "fa-solid fa-circle-check", color: "#00b0ff", title: "Verified Account" },
             { name: "Developer", icon: "fa-solid fa-code", color: "#ab47bc", title: "Full-Stack Developer" },
-            { name: "VIP", icon: "fa-solid fa-crown", color: "#ffd700", title: "VIP Member" },
-            { name: "Guns.lol", icon: "fa-solid fa-crosshair", color: "#ff2a6d", title: "Guns.lol Premium" }
+            { name: "Gamer", icon: "fa-solid fa-gamepad", color: "#ff9800", title: "Gaming Enthusiast" },
+            { name: "Guns.lol", icon: "fa-solid fa-crosshair", color: "#ff2a6d", title: "Bio Link Hub" }
         ],
-        // View counter (Simulated or initial count)
+        // View counter
         views: 1337
     },
 
     // Three.js 3D WebGL Background Visualizer
     threejs: {
         enabled: true,
-        // Mode options: 'cyberConstellation' | 'audioReactive' | 'wireframeShapes'
         mode: "cyberConstellation",
         particleCount: 180,
         shapeCount: 14,
@@ -40,11 +39,8 @@ const CONFIG = {
 
     // Background & Visual Media + Multi-Track iPod Playlist
     media: {
-        // Video background file in workspace
         videoBackground: "./gameseg.mp4",
-        // Fallback image if video fails to load
         fallbackImage: "./avt.jpg",
-        // Multi-Track iPod Playlist
         playlist: [
             {
                 title: "Lofi Chill Beats",
@@ -62,11 +58,10 @@ const CONFIG = {
                 src: "https://cdn.pixabay.com/download/audio/2022/10/14/audio_9939f7e4e3.mp3?filename=cyberpunk-2099-122394.mp3"
             }
         ],
-        // Click sound effect for buttons
         clickSound: "https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"
     },
 
-    // Theme & Aesthetic Colors
+    // Theme Colors
     theme: {
         primaryColor: "#a855f7",    // Neon purple/violet main glow
         secondaryColor: "#ec4899",  // Hot pink accent
@@ -75,23 +70,22 @@ const CONFIG = {
         enableCustomCursor: true     // Guns.lol style custom cursor trail
     },
 
-    // Social Media Links & Actions
-    // `copyOnClick: true` will copy `value` to clipboard (ideal for Discord tags)
+    // Social Media Links (All your main social platforms)
     socialLinks: [
         {
             name: "GitHub",
             icon: "fa-brands fa-github",
             url: "https://github.com/gongmya11",
             color: "#ffffff",
-            description: "Check my repositories"
+            description: "Check my code & projects"
         },
         {
             name: "Discord",
             icon: "fa-brands fa-discord",
-            value: "gongmya11", // Replace with your Discord username/tag
+            value: "gongmya11",
             copyOnClick: true,
             color: "#5865F2",
-            description: "Click to copy Discord Tag"
+            description: "Click to copy Discord tag"
         },
         {
             name: "Facebook",
@@ -105,7 +99,7 @@ const CONFIG = {
             icon: "fa-brands fa-instagram",
             url: "https://instagram.com",
             color: "#E4405F",
-            description: "Follow my photos"
+            description: "Follow my photos & stories"
         },
         {
             name: "Telegram",
@@ -119,7 +113,7 @@ const CONFIG = {
             icon: "fa-brands fa-tiktok",
             url: "https://tiktok.com",
             color: "#00f2fe",
-            description: "Watch my TikToks"
+            description: "Watch my videos on TikTok"
         }
     ]
 };
