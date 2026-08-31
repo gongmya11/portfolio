@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Guns.lol Aesthetic Portfolio Design System
+   Guns.lol Aesthetic Portfolio Design System (With Three.js 3D Effects)
    ========================================================================== */
 
 /* Custom Typography & Font Imports */
@@ -8,9 +8,9 @@
 
 :root {
     --bg-dark: #09090b;
-    --card-bg: rgba(18, 18, 26, 0.45);
-    --card-border: rgba(255, 255, 255, 0.12);
-    --card-glow: rgba(168, 85, 247, 0.25);
+    --card-bg: rgba(18, 18, 26, 0.48);
+    --card-border: rgba(255, 255, 255, 0.14);
+    --card-glow: rgba(168, 85, 247, 0.3);
     
     --primary: #a855f7;
     --primary-glow: #c084fc;
@@ -58,7 +58,7 @@ html, body {
     left: 0;
     width: 100vw;
     height: 100vh;
-    z-index: -2;
+    z-index: -3;
     overflow: hidden;
 }
 
@@ -66,7 +66,7 @@ html, body {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: brightness(0.65) contrast(1.1) saturate(1.1);
+    filter: brightness(0.55) contrast(1.15) saturate(1.15);
     transform: scale(1.02);
     transition: filter 0.8s ease;
 }
@@ -77,16 +77,16 @@ html, body {
     left: 0;
     width: 100vw;
     height: 100vh;
-    z-index: -1;
+    z-index: -2;
     background: 
-        radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), transparent 70%),
-        radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.08), transparent 50%),
-        linear-gradient(180deg, rgba(9, 9, 11, 0.4) 0%, rgba(9, 9, 11, 0.75) 100%);
+        radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.15), transparent 70%),
+        radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.1), transparent 50%),
+        linear-gradient(180deg, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.82) 100%);
     pointer-events: none;
 }
 
-/* Canvas Background for Particle Effects */
-#particle-canvas {
+/* Three.js 3D WebGL Canvas Layer */
+#three-canvas {
     position: fixed;
     top: 0;
     left: 0;
@@ -94,6 +94,7 @@ html, body {
     height: 100vh;
     z-index: -1;
     pointer-events: none;
+    mix-blend-mode: screen;
 }
 
 /* ==========================================================================
@@ -107,8 +108,8 @@ html, body {
     height: 100vh;
     z-index: 9999;
     background: rgba(9, 9, 11, 0.88);
-    backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -129,33 +130,33 @@ html, body {
 }
 
 .enter-icon {
-    font-size: 2.8rem;
+    font-size: 3rem;
     color: var(--primary-glow);
     margin-bottom: 1rem;
-    filter: drop-shadow(0 0 15px var(--primary));
+    filter: drop-shadow(0 0 20px var(--primary));
 }
 
 .enter-text {
     font-family: var(--font-heading);
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1.6rem;
+    font-weight: 800;
     letter-spacing: 3px;
     text-transform: uppercase;
     color: #ffffff;
-    text-shadow: 0 0 20px rgba(168, 85, 247, 0.8);
+    text-shadow: 0 0 25px rgba(168, 85, 247, 0.85);
 }
 
 .enter-subtext {
     font-family: var(--font-mono);
     font-size: 0.85rem;
     color: var(--text-muted);
-    margin-top: 0.5rem;
+    margin-top: 0.6rem;
     letter-spacing: 1px;
 }
 
 @keyframes pulsePrompt {
     0%, 100% { transform: scale(1); opacity: 0.9; }
-    50% { transform: scale(1.04); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 1; }
 }
 
 /* ==========================================================================
@@ -173,33 +174,35 @@ html, body {
 
 .card-container {
     width: 100%;
-    max-width: 470px;
+    max-width: 480px;
     background: var(--card-bg);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-main);
     padding: 2.5rem 2rem 2rem 2rem;
     box-shadow: 
-        0 20px 50px rgba(0, 0, 0, 0.6),
-        inset 0 1px 1px rgba(255, 255, 255, 0.2),
-        0 0 40px var(--card-glow);
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25),
+        0 0 45px var(--card-glow);
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
     overflow: hidden;
+    transform-style: preserve-3d;
+    perspective: 1000px;
     transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
 .card-container:hover {
     box-shadow: 
-        0 25px 60px rgba(0, 0, 0, 0.7),
-        inset 0 1px 2px rgba(255, 255, 255, 0.25),
-        0 0 50px rgba(168, 85, 247, 0.4);
+        0 25px 65px rgba(0, 0, 0, 0.75),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3),
+        0 0 55px rgba(168, 85, 247, 0.45);
 }
 
-/* Glass Shine Effect */
+/* Glass Shine Animation */
 .card-container::before {
     content: '';
     position: absolute;
@@ -210,7 +213,7 @@ html, body {
     background: linear-gradient(
         45deg,
         transparent 45%,
-        rgba(255, 255, 255, 0.05) 50%,
+        rgba(255, 255, 255, 0.06) 50%,
         transparent 55%
     );
     pointer-events: none;
@@ -238,14 +241,14 @@ html, body {
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid rgba(255, 255, 255, 0.2);
+    border: 3px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
     transition: transform 0.4s ease, filter 0.4s ease;
 }
 
 .avatar-wrapper:hover .avatar-img {
     transform: scale(1.06) rotate(3deg);
-    filter: brightness(1.1);
+    filter: brightness(1.15);
 }
 
 /* Glowing Neon Ring around Avatar */
@@ -259,7 +262,7 @@ html, body {
     background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent-cyan));
     z-index: -1;
     filter: blur(8px);
-    opacity: 0.75;
+    opacity: 0.8;
     animation: rotateGlow 6s linear infinite;
 }
 
@@ -268,7 +271,6 @@ html, body {
     100% { transform: rotate(360deg); }
 }
 
-/* Online Status Indicator */
 .status-indicator {
     position: absolute;
     bottom: 4px;
@@ -289,31 +291,31 @@ html, body {
 
 .display-name {
     font-family: var(--font-heading);
-    font-size: 2rem;
+    font-size: 2.1rem;
     font-weight: 800;
     letter-spacing: -0.5px;
-    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 50%, var(--primary-glow) 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 45%, var(--primary-glow) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 0.4rem;
-    text-shadow: 0 0 30px rgba(168, 85, 247, 0.5);
+    text-shadow: 0 0 35px rgba(168, 85, 247, 0.6);
 }
 
 .badges-container {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     margin-bottom: 1rem;
 }
 
 .badge-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.65rem;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    gap: 0.4rem;
+    padding: 0.28rem 0.7rem;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: var(--radius-pill);
     font-size: 0.75rem;
     font-weight: 600;
@@ -325,7 +327,7 @@ html, body {
 
 .badge-pill:hover {
     transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.15);
 }
 
 .badge-pill i {
@@ -348,7 +350,7 @@ html, body {
 .card-divider {
     width: 100%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
     margin-bottom: 1.5rem;
 }
 
@@ -370,7 +372,7 @@ html, body {
     justify-content: space-between;
     padding: 0.9rem 1.25rem;
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 16px;
     color: var(--text-main);
     text-decoration: none;
@@ -381,10 +383,10 @@ html, body {
 }
 
 .social-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
     transform: translateY(-3px) scale(1.01);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4), 0 0 15px var(--btn-glow, rgba(168, 85, 247, 0.3));
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 18px var(--btn-glow, rgba(168, 85, 247, 0.35));
 }
 
 .social-btn-left {
@@ -397,7 +399,7 @@ html, body {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.09);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -437,8 +439,8 @@ html, body {
    ========================================================================== */
 .music-player {
     width: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 16px;
     padding: 0.9rem 1.1rem;
     display: flex;
@@ -546,9 +548,7 @@ html, body {
     100% { height: 18px; }
 }
 
-/* ==========================================================================
-   Footer & Stats
-   ========================================================================== */
+/* Footer & Stats */
 .card-footer {
     display: flex;
     align-items: center;
@@ -576,15 +576,13 @@ html, body {
     color: var(--primary-glow);
 }
 
-/* ==========================================================================
-   Toast Notification
-   ========================================================================== */
+/* Toast Notification */
 #toast {
     position: fixed;
     bottom: 2rem;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: rgba(18, 18, 26, 0.9);
+    background: rgba(18, 18, 26, 0.92);
     border: 1px solid var(--primary-glow);
     backdrop-filter: blur(16px);
     padding: 0.75rem 1.5rem;
@@ -607,7 +605,7 @@ html, body {
     opacity: 1;
 }
 
-/* Floating Audio Toggle Button (Top Right) */
+/* Floating Audio Toggle Button */
 #audio-toggle-fixed {
     position: fixed;
     top: 1.5rem;
@@ -616,7 +614,7 @@ html, body {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: rgba(18, 18, 26, 0.6);
+    background: rgba(18, 18, 26, 0.65);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.15);
     color: var(--text-main);
@@ -635,9 +633,7 @@ html, body {
     color: var(--primary-glow);
 }
 
-/* ==========================================================================
-   Custom Cursor Trail
-   ========================================================================== */
+/* Custom Cursor Trail Dot */
 .cursor-dot {
     position: fixed;
     top: 0;
@@ -649,11 +645,11 @@ html, body {
     pointer-events: none;
     z-index: 99999;
     transform: translate(-50%, -50%);
-    box-shadow: 0 0 10px var(--primary-glow);
+    box-shadow: 0 0 12px var(--primary-glow);
     transition: opacity 0.3s ease;
 }
 
-/* Responsive Breakpoints */
+/* Responsive Styles */
 @media (max-width: 480px) {
     .card-container {
         padding: 2rem 1.25rem 1.5rem 1.25rem;
@@ -665,10 +661,10 @@ html, body {
     }
     
     .display-name {
-        font-size: 1.7rem;
+        font-size: 1.75rem;
     }
     
     .enter-text {
-        font-size: 1.2rem;
+        font-size: 1.25rem;
     }
 }

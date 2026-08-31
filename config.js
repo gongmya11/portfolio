@@ -1,6 +1,6 @@
 /**
  * Guns.lol Style Portfolio Configuration
- * Easily modify your profile details, links, theme, and media here!
+ * Easily modify your profile details, links, theme, media, and 3D visualizers here!
  */
 const CONFIG = {
     // Basic Profile Information
@@ -13,15 +13,29 @@ const CONFIG = {
             text: "Coding something cool...",
             indicatorColor: "#00ff88" // Online green indicator
         },
-        // Profile Badges (Icons: FontAwesome or Custom HTML)
+        // Profile Badges (Icons: FontAwesome class names)
         badges: [
-            { name: "Verified", icon: "fa-solid font-badge fa-circle-check", color: "#00b0ff", title: "Verified Account" },
+            { name: "Verified", icon: "fa-solid fa-circle-check", color: "#00b0ff", title: "Verified Account" },
             { name: "Developer", icon: "fa-solid fa-code", color: "#ab47bc", title: "Full-Stack Developer" },
             { name: "VIP", icon: "fa-solid fa-crown", color: "#ffd700", title: "VIP Member" },
             { name: "Guns.lol", icon: "fa-solid fa-crosshair", color: "#ff2a6d", title: "Guns.lol Premium" }
         ],
         // View counter (Simulated or initial count)
         views: 1337
+    },
+
+    // Three.js 3D WebGL Background Visualizer
+    threejs: {
+        enabled: true,
+        // Mode options: 'cyberConstellation' | 'audioReactive' | 'wireframeShapes'
+        mode: "cyberConstellation",
+        particleCount: 160,
+        shapeCount: 14,
+        primaryColor: "#a855f7",    // Neon purple glow
+        secondaryColor: "#06b6d4",  // Neon cyan glow
+        accentColor: "#ec4899",     // Hot pink accent
+        audioReactivity: true,       // 3D shapes pulse & bounce to music beats
+        wireframeRotationSpeed: 0.008
     },
 
     // Background & Visual Media
@@ -43,8 +57,7 @@ const CONFIG = {
         primaryColor: "#a855f7",    // Neon purple/violet main glow
         secondaryColor: "#ec4899",  // Hot pink accent
         backgroundColor: "#09090b", // Ultra dark theme background
-        glassOpacity: 0.4,          // Glassmorphism card opacity
-        enableParticles: true,       // Interactive particle dots in background
+        glassOpacity: 0.45,         // Glassmorphism card opacity
         enableCustomCursor: true     // Guns.lol style custom cursor trail
     },
 

@@ -1,17 +1,15 @@
 /**
- * Guns.lol Style Portfolio Application Logic
+ * Guns.lol Style Portfolio Logic with Three.js 3D WebGL Engine & Audio Reactivity
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Check if CONFIG exists
     if (typeof CONFIG === 'undefined') {
         console.error('Configuration file config.js not loaded!');
         return;
     }
 
-    // DOM Element References
+    // DOM References
     const enterOverlay = document.getElementById('enter-overlay');
-    const enterTitle = document.getElementById('enter-title');
     const profileCard = document.getElementById('profile-card');
     
     const userAvatar = document.getElementById('user-avatar');
@@ -39,13 +37,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const toastMessage = document.getElementById('toast-message');
 
     let isAudioPlaying = false;
+    let audioContext = null;
+    let analyser = null;
+    let audioSource = null;
+    let dataArray = null;
 
-    // Initialize Page with Configuration Data
+    // Initialize Profile Details
     function initProfile() {
-        // Page Title & Head Meta
-        document.title = `${CONFIG.profile.displayName} | Guns.lol Portfolio`;
+        document.title = `${CONFIG.profile.displayName} | Guns.lol 3D Portfolio`;
         
-        // Avatar & Status
         userAvatar.src = CONFIG.profile.avatarUrl;
         userAvatar.onerror = () => { userAvatar.src = 'https://via.placeholder.com/150'; };
         if (CONFIG.profile.status && CONFIG.profile.status.indicatorColor) {
@@ -53,7 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
             statusDot.style.boxShadow = `0 0 10px ${CONFIG.profile.status.indicatorColor}`;
         }
         
-        // Display Name & Bio
         userDisplayName.textContent = CONFIG.profile.displayName;
         userBio.textContent = CONFIG.profile.bio;
         
@@ -75,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
             CONFIG.socialLinks.forEach(link => {
                 const btn = document.createElement('a');
                 btn.className = 'social-btn';
-                btn.style.setProperty('--btn-glow', link.color || 'rgba(168, 85, 247, 0.3)');
+                btn.style.setProperty('--btn-glow', link.color || 'rgba(168, 85, 247, 0.35)');
                 
                 const isCopy = link.copyOnClick;
                 if (!isCopy && link.url) {
@@ -113,12 +112,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // View Counter
         if (CONFIG.profile.views) {
             viewCount.textContent = Number(CONFIG.profile.views).toLocaleString();
         }
 
-        // Setup Media & Audio Sources
         if (CONFIG.media) {
             if (CONFIG.media.videoBackground && bgVideo) {
                 const source = bgVideo.querySelector('source');
@@ -135,13 +132,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (CONFIG.media.songArtist) songArtist.textContent = CONFIG.media.songArtist;
         }
 
-        // Theme primary color customization
         if (CONFIG.theme && CONFIG.theme.primaryColor) {
             document.documentElement.style.setProperty('--primary', CONFIG.theme.primaryColor);
         }
     }
 
-    // Play Click Sound Effect
+    // Play Sound Effect
     function playClickSound() {
         if (clickSfx && clickSfx.src) {
             clickSfx.currentTime = 0;
@@ -150,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Copy to Clipboard Toast
+    // Copy Toast
     function copyToClipboard(text, message) {
         navigator.clipboard.writeText(text).then(() => {
             showToast(message || 'Copied to clipboard!');
@@ -167,9 +163,33 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 2500);
     }
 
-    // Audio Control Functions
+    // Setup Web Audio API Analyzer for 3D Audio Reactivity
+    function initWebAudio() {
+        if (audioContext) return;
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioContext = new AudioContextClass();
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 64;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+            if (bgAudio) {
+                audioSource = audioContext.createMediaElementSource(bgAudio);
+                audioSource.connect(analyser);
+                analyser.connect(audioContext.destination);
+            }
+        } catch (e) {
+            console.warn('Web Audio API initialized in fallback mode:', e);
+        }
+    }
+
+    // Audio Playback Handler
     function toggleAudio() {
         if (!bgAudio.src) return;
+
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
 
         if (isAudioPlaying) {
             bgAudio.pause();
@@ -178,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fixedAudioIcon.className = 'fa-solid fa-volume-xmark';
             equalizer.classList.remove('playing');
         } else {
+            initWebAudio();
             bgAudio.play().then(() => {
                 isAudioPlaying = true;
                 playIcon.className = 'fa-solid fa-pause';
@@ -189,17 +210,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Click to Enter Handler
+    // Enter Overlay Click
     enterOverlay.addEventListener('click', () => {
         playClickSound();
         enterOverlay.classList.add('hidden');
-        
-        // Start Video playback
-        if (bgVideo) {
-            bgVideo.play().catch(() => {});
-        }
-        
-        // Start Music playback
+        if (bgVideo) bgVideo.play().catch(() => {});
         toggleAudio();
     });
 
@@ -215,76 +230,184 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleAudio();
     });
 
-    // 3D Glass Card Tilt Effect on Mouse Move
+    // 3D Glass Card Tilt Effect
+    let mouseX = 0, mouseY = 0;
     document.addEventListener('mousemove', (e) => {
-        if (window.innerWidth < 768) return; // Disable tilt on mobile
-        
-        const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
-        const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
-        
-        profileCard.style.transform = `rotateY(${xAxis}deg) rotateX(${-yAxis}deg)`;
+        mouseX = (e.clientX - window.innerWidth / 2);
+        mouseY = (e.clientY - window.innerHeight / 2);
+
+        if (window.innerWidth >= 768) {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
+            profileCard.style.transform = `rotateY(${xAxis}deg) rotateX(${-yAxis}deg)`;
+        }
     });
 
-    // Reset tilt on mouse leave
     document.addEventListener('mouseleave', () => {
         profileCard.style.transform = `rotateY(0deg) rotateX(0deg)`;
     });
 
-    // Interactive Particle Background Canvas Effect
-    function initParticles() {
-        const canvas = document.getElementById('particle-canvas');
-        if (!canvas) return;
-        
-        const ctx = canvas.getContext('2d');
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+    // ==========================================================================
+    // Three.js 3D WebGL Scene & Audio Reactive Engine
+    // ==========================================================================
+    function initThreeJS() {
+        if (typeof THREE === 'undefined' || !CONFIG.threejs || !CONFIG.threejs.enabled) return;
 
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
+        const canvas = document.getElementById('three-canvas');
+        if (!canvas) return;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 30;
+
+        const renderer = new THREE.WebGLRenderer({
+            canvas: canvas,
+            alpha: true,
+            antialias: true
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Create 3D Particle Starfield
+        const particleCount = CONFIG.threejs.particleCount || 150;
+        const particleGeometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const scales = new Float32Array(particleCount);
+
+        for (let i = 0; i < particleCount * 3; i += 3) {
+            positions[i] = (Math.random() - 0.5) * 80;
+            positions[i + 1] = (Math.random() - 0.5) * 80;
+            positions[i + 2] = (Math.random() - 0.5) * 80;
+            scales[i / 3] = Math.random() * 2 + 1;
+        }
+
+        particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const particleMaterial = new THREE.PointsMaterial({
+            color: new THREE.Color(CONFIG.threejs.primaryColor || '#a855f7'),
+            size: 0.8,
+            transparent: true,
+            opacity: 0.75,
+            blending: THREE.AdditiveBlending
         });
 
-        const particles = [];
-        const particleCount = 45;
+        const particleSystem = new THREE.Points(particleGeometry, particleMaterial);
+        scene.add(particleSystem);
 
-        for (let i = 0; i < particleCount; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                radius: Math.random() * 2 + 0.8,
-                speedX: (Math.random() - 0.5) * 0.4,
-                speedY: (Math.random() - 0.5) * 0.4,
-                alpha: Math.random() * 0.6 + 0.2
-            });
+        // Create Floating 3D Geometric Polyhedrons (Icosahedrons & Torus Knots)
+        const shapesGroup = new THREE.Group();
+        const shapeCount = CONFIG.threejs.shapeCount || 12;
+        const geometries = [
+            new THREE.IcosahedronGeometry(1.5, 0),
+            new THREE.OctahedronGeometry(1.4, 0),
+            new THREE.TorusGeometry(1.2, 0.4, 16, 32),
+            new THREE.TorusKnotGeometry(1.0, 0.3, 64, 8)
+        ];
+
+        const materials = [
+            new THREE.MeshBasicMaterial({
+                color: new THREE.Color(CONFIG.threejs.primaryColor || '#a855f7'),
+                wireframe: true,
+                transparent: true,
+                opacity: 0.4
+            }),
+            new THREE.MeshBasicMaterial({
+                color: new THREE.Color(CONFIG.threejs.secondaryColor || '#06b6d4'),
+                wireframe: true,
+                transparent: true,
+                opacity: 0.45
+            }),
+            new THREE.MeshBasicMaterial({
+                color: new THREE.Color(CONFIG.threejs.accentColor || '#ec4899'),
+                wireframe: true,
+                transparent: true,
+                opacity: 0.35
+            })
+        ];
+
+        const shapeObjects = [];
+
+        for (let i = 0; i < shapeCount; i++) {
+            const geom = geometries[i % geometries.length];
+            const mat = materials[i % materials.length];
+            const mesh = new THREE.Mesh(geom, mat);
+
+            mesh.position.x = (Math.random() - 0.5) * 60;
+            mesh.position.y = (Math.random() - 0.5) * 60;
+            mesh.position.z = (Math.random() - 0.5) * 40 - 10;
+
+            const scale = Math.random() * 0.8 + 0.6;
+            mesh.scale.set(scale, scale, scale);
+
+            mesh.userData = {
+                baseScale: scale,
+                rotSpeedX: (Math.random() - 0.5) * 0.02,
+                rotSpeedY: (Math.random() - 0.5) * 0.02,
+                floatSpeed: Math.random() * 0.01 + 0.005,
+                floatOffset: Math.random() * Math.PI * 2
+            };
+
+            shapeObjects.push(mesh);
+            shapesGroup.add(mesh);
         }
 
-        function drawParticles() {
-            ctx.clearRect(0, 0, width, height);
-            
-            particles.forEach(p => {
-                p.x += p.speedX;
-                p.y += p.speedY;
+        scene.add(shapesGroup);
 
-                if (p.x < 0) p.x = width;
-                if (p.x > width) p.x = 0;
-                if (p.y < 0) p.y = height;
-                if (p.y > height) p.y = 0;
+        // Window Resize Handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
 
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(192, 132, 252, ${p.alpha})`;
-                ctx.shadowBlur = 8;
-                ctx.shadowColor = 'rgba(168, 85, 247, 0.8)';
-                ctx.fill();
+        // Animation Loop with Audio Reactivity
+        let clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            // Calculate Audio Bass Intensity if music is playing
+            let audioBass = 0;
+            if (isAudioPlaying && analyser && dataArray) {
+                analyser.getByteFrequencyData(dataArray);
+                let sum = 0;
+                for (let i = 0; i < 8; i++) {
+                    sum += dataArray[i];
+                }
+                audioBass = (sum / 8) / 255; // Normalized 0 - 1
+            }
+
+            // Rotate and Pulse 3D Particles
+            particleSystem.rotation.y = elapsedTime * 0.05;
+            particleSystem.rotation.x = elapsedTime * 0.03;
+            if (audioBass > 0) {
+                particleMaterial.size = 0.8 + audioBass * 0.6;
+            }
+
+            // Animate 3D Polyhedrons (Rotation, Float & Audio Reactivity)
+            shapeObjects.forEach(mesh => {
+                mesh.rotation.x += mesh.userData.rotSpeedX;
+                mesh.rotation.y += mesh.userData.rotSpeedY;
+                mesh.position.y += Math.sin(elapsedTime * 2 + mesh.userData.floatOffset) * 0.02;
+
+                // Scale pulse on audio bass hit
+                const pulseScale = mesh.userData.baseScale * (1 + audioBass * 0.45);
+                mesh.scale.set(pulseScale, pulseScale, pulseScale);
             });
 
-            requestAnimationFrame(drawParticles);
+            // Smooth Parallax Camera Motion on Mouse Move
+            camera.position.x += (mouseX * 0.01 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.01 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
         }
 
-        drawParticles();
+        animate();
     }
 
-    // Custom Mouse Trail Dot
+    // Custom Cursor Trail
     function initCustomCursor() {
         if (CONFIG.theme && CONFIG.theme.enableCustomCursor === false) return;
 
@@ -292,26 +415,25 @@ document.addEventListener('DOMContentLoaded', () => {
         cursor.className = 'cursor-dot';
         document.body.appendChild(cursor);
 
-        let mouseX = 0, mouseY = 0;
-        let cursorX = 0, cursorY = 0;
+        let curX = 0, curY = 0;
+        let targetX = 0, targetY = 0;
 
         document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
+            targetX = e.clientX;
+            targetY = e.clientY;
         });
 
         function animateCursor() {
-            cursorX += (mouseX - cursorX) * 0.2;
-            cursorY += (mouseY - cursorY) * 0.2;
-
-            cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+            curX += (targetX - curX) * 0.2;
+            curY += (targetY - curY) * 0.2;
+            cursor.style.transform = `translate3d(${curX}px, ${curY}px, 0) translate(-50%, -50%)`;
             requestAnimationFrame(animateCursor);
         }
         animateCursor();
     }
 
-    // Run Initialization
+    // Initialization Call
     initProfile();
-    initParticles();
+    initThreeJS();
     initCustomCursor();
 });

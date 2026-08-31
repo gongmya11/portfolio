@@ -16,6 +16,9 @@
     <!-- Stylesheets -->
     <link rel="stylesheet" href="./styles.css">
     <link rel="icon" type="image/jpeg" href="./avt.jpg">
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
@@ -27,15 +30,15 @@
         <div class="bg-overlay"></div>
     </div>
 
-    <!-- Particle Canvas Layer -->
-    <canvas id="particle-canvas"></canvas>
+    <!-- Three.js 3D WebGL Canvas Layer -->
+    <canvas id="three-canvas"></canvas>
 
     <!-- Click to Enter Overlay Screen -->
     <div id="enter-overlay">
         <div class="enter-content">
             <div class="enter-icon"><i class="fa-solid fa-crosshair"></i></div>
             <div class="enter-text" id="enter-title">Click to enter</div>
-            <div class="enter-subtext">Tap anywhere to un-mute music & explore</div>
+            <div class="enter-subtext">Tap anywhere to un-mute music & experience 3D visuals</div>
         </div>
     </div>
 
@@ -106,7 +109,7 @@
                     <span id="view-count">1,337</span> views
                 </div>
                 <a href="https://guns.lol" target="_blank" rel="noopener" class="brand-tag">
-                    guns.lol style
+                    guns.lol 3D
                 </a>
             </div>
 
@@ -119,8 +122,8 @@
         <span id="toast-message">Copied to clipboard!</span>
     </div>
 
-    <!-- Hidden Audio Player -->
-    <audio id="bg-music" loop preload="auto"></audio>
+    <!-- Hidden Audio Player (crossOrigin set for Web Audio API FFT analysis) -->
+    <audio id="bg-music" loop preload="auto" crossorigin="anonymous"></audio>
     <audio id="click-sfx" preload="auto"></audio>
 
     <!-- Load Configuration & Logic Scripts -->
