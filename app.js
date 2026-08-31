@@ -1,5 +1,5 @@
 /**
- * Guns.lol Style Portfolio Logic with Three.js 3D WebGL Engine & Audio Reactivity
+ * Guns.lol Style Portfolio Logic with Three.js 3D Engine, Windows XP Modals & iPod Multi-Track Player
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -27,7 +27,10 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const songTitle = document.getElementById('song-title');
     const songArtist = document.getElementById('song-artist');
+    const playlistIndexEl = document.getElementById('playlist-index');
     const playPauseBtn = document.getElementById('play-pause-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
     const playIcon = document.getElementById('play-icon');
     const equalizer = document.getElementById('equalizer');
     
@@ -36,13 +39,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const toast = document.getElementById('toast');
     const toastMessage = document.getElementById('toast-message');
 
+    // Windows XP Modals
+    const xpStoryModal = document.getElementById('xp-story-modal');
+    const xpStoryClose = document.getElementById('xp-story-close');
+    const xpStoryContent = document.getElementById('xp-story-content');
+    const xpStoryTitleText = document.getElementById('xp-story-title-text');
+
+    const xpPcModal = document.getElementById('xp-pc-modal');
+    const xpPcClose = document.getElementById('xp-pc-close');
+    const xpPcOk = document.getElementById('xp-pc-ok');
+    const xpPcDetails = document.getElementById('xp-pc-details');
+
     let isAudioPlaying = false;
+    let currentTrackIndex = 0;
+    let playlist = [];
+    
     let audioContext = null;
     let analyser = null;
     let audioSource = null;
     let dataArray = null;
 
-    // Initialize Profile Details
+    // Initialize Profile & Playlist Details
     function initProfile() {
         document.title = `${CONFIG.profile.displayName} | Guns.lol 3D Portfolio`;
         
@@ -64,6 +81,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 badgeEl.className = 'badge-pill';
                 badgeEl.title = badge.title || badge.name;
                 badgeEl.innerHTML = `<i class="${badge.icon}" style="color: ${badge.color || '#fff'}"></i><span>${badge.name}</span>`;
+                
+                badgeEl.addEventListener('click', () => {
+                    playClickSound();
+                    if (badge.action === 'openStoryModal') openStoryModal();
+                    else if (badge.action === 'openPcModal') openPcModal();
+                });
+
                 badgesWrapper.appendChild(badgeEl);
             });
         }
@@ -77,7 +101,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.style.setProperty('--btn-glow', link.color || 'rgba(168, 85, 247, 0.35)');
                 
                 const isCopy = link.copyOnClick;
-                if (!isCopy && link.url) {
+                const isAction = !!link.action;
+
+                if (!isCopy && !isAction && link.url) {
                     btn.href = link.url;
                     btn.target = '_blank';
                     btn.rel = 'noopener noreferrer';
@@ -96,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </div>
                     <div class="social-arrow">
-                        <i class="${isCopy ? 'fa-regular fa-copy' : 'fa-solid fa-arrow-up-right-from-square'}"></i>
+                        <i class="${isCopy ? 'fa-regular fa-copy' : (isAction ? 'fa-solid fa-folder-open' : 'fa-solid fa-arrow-up-right-from-square')}"></i>
                     </div>
                 `;
 
@@ -105,6 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (isCopy) {
                         e.preventDefault();
                         copyToClipboard(link.value || link.name, `${link.name} copied to clipboard!`);
+                    } else if (isAction) {
+                        e.preventDefault();
+                        if (link.action === 'openStoryModal') openStoryModal();
+                        else if (link.action === 'openPcModal') openPcModal();
                     }
                 });
 
@@ -116,28 +146,141 @@ document.addEventListener('DOMContentLoaded', () => {
             viewCount.textContent = Number(CONFIG.profile.views).toLocaleString();
         }
 
-        if (CONFIG.media) {
-            if (CONFIG.media.videoBackground && bgVideo) {
-                const source = bgVideo.querySelector('source');
-                if (source) source.src = CONFIG.media.videoBackground;
-                bgVideo.load();
-            }
-            if (CONFIG.media.bgMusic && bgAudio) {
-                bgAudio.src = CONFIG.media.bgMusic;
-            }
-            if (CONFIG.media.clickSound && clickSfx) {
-                clickSfx.src = CONFIG.media.clickSound;
-            }
-            if (CONFIG.media.songTitle) songTitle.textContent = CONFIG.media.songTitle;
-            if (CONFIG.media.songArtist) songArtist.textContent = CONFIG.media.songArtist;
+        // Playlist Setup
+        if (CONFIG.media && CONFIG.media.playlist && CONFIG.media.playlist.length > 0) {
+            playlist = CONFIG.media.playlist;
+        } else if (CONFIG.media && CONFIG.media.bgMusic) {
+            playlist = [{
+                title: CONFIG.media.songTitle || "Lofi Beats",
+                artist: CONFIG.media.songArtist || "Aesthetic Vibe",
+                src: CONFIG.media.bgMusic
+            }];
+        }
+
+        loadTrack(0);
+
+        if (CONFIG.media && CONFIG.media.videoBackground && bgVideo) {
+            const source = bgVideo.querySelector('source');
+            if (source) source.src = CONFIG.media.videoBackground;
+            bgVideo.load();
+        }
+
+        if (CONFIG.media && CONFIG.media.clickSound && clickSfx) {
+            clickSfx.src = CONFIG.media.clickSound;
         }
 
         if (CONFIG.theme && CONFIG.theme.primaryColor) {
             document.documentElement.style.setProperty('--primary', CONFIG.theme.primaryColor);
         }
+
+        // Render Windows XP Modal Content
+        initXpModals();
     }
 
-    // Play Sound Effect
+    // Load Track by Playlist Index
+    function loadTrack(index) {
+        if (!playlist || playlist.length === 0) return;
+        
+        currentTrackIndex = (index + playlist.length) % playlist.length;
+        const track = playlist[currentTrackIndex];
+        
+        songTitle.textContent = track.title || 'Lofi Beats';
+        songArtist.textContent = track.artist || 'Aesthetic Vibe';
+        if (playlistIndexEl) {
+            playlistIndexEl.textContent = `Track ${currentTrackIndex + 1} / ${playlist.length}`;
+        }
+        
+        bgAudio.src = track.src;
+        if (isAudioPlaying) {
+            bgAudio.play().catch(() => {});
+        }
+    }
+
+    // Windows XP Modal Logic
+    function initXpModals() {
+        // Render Story Modal Content
+        if (CONFIG.xpStory) {
+            xpStoryTitleText.textContent = CONFIG.xpStory.title || "Wordpad - Windows XP";
+            let html = '';
+            if (CONFIG.xpStory.stories && CONFIG.xpStory.stories.length > 0) {
+                CONFIG.xpStory.stories.forEach(story => {
+                    html += `<h3>${story.heading}</h3><p>${story.content}</p>`;
+                });
+            }
+            xpStoryContent.innerHTML = html;
+        }
+
+        // Render PC Modal Content
+        if (CONFIG.xpPC) {
+            xpPcDetails.innerHTML = `
+                <p><strong>System:</strong> ${CONFIG.xpPC.os}</p>
+                <p><strong>Processor:</strong> ${CONFIG.xpPC.processor}</p>
+                <p><strong>Memory:</strong> ${CONFIG.xpPC.memory}</p>
+                <p><strong>Graphics:</strong> ${CONFIG.xpPC.graphics}</p>
+                <p><strong>Status:</strong> ${CONFIG.xpPC.status}</p>
+            `;
+        }
+
+        // Event Listeners for Closing
+        xpStoryClose.addEventListener('click', closeStoryModal);
+        xpPcClose.addEventListener('click', closePcModal);
+        xpPcOk.addEventListener('click', closePcModal);
+
+        // Make Windows Draggable
+        makeDraggable(xpStoryModal, document.getElementById('xp-story-header'));
+        makeDraggable(xpPcModal, document.getElementById('xp-pc-header'));
+    }
+
+    function openStoryModal() {
+        xpStoryModal.classList.add('active');
+    }
+    function closeStoryModal() {
+        playClickSound();
+        xpStoryModal.classList.remove('active');
+    }
+
+    function openPcModal() {
+        xpPcModal.classList.add('active');
+    }
+    function closePcModal() {
+        playClickSound();
+        xpPcModal.classList.remove('active');
+    }
+
+    // Draggable Window Function
+    function makeDraggable(modalEl, headerEl) {
+        let posX = 0, posY = 0, mouseX = 0, mouseY = 0;
+        
+        if (!headerEl) return;
+        headerEl.onmousedown = dragMouseDown;
+
+        function dragMouseDown(e) {
+            e.preventDefault();
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            document.onmouseup = closeDragElement;
+            document.onmousemove = elementDrag;
+        }
+
+        function elementDrag(e) {
+            e.preventDefault();
+            posX = mouseX - e.clientX;
+            posY = mouseY - e.clientY;
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            modalEl.style.top = (modalEl.offsetTop - posY) + "px";
+            modalEl.style.left = (modalEl.offsetLeft - posX) + "px";
+            modalEl.style.transform = 'none'; // Clear translate calculation
+        }
+
+        function closeDragElement() {
+            document.onmouseup = null;
+            document.onmousemove = null;
+        }
+    }
+
+    // Play Click Sound Effect
     function playClickSound() {
         if (clickSfx && clickSfx.src) {
             clickSfx.currentTime = 0;
@@ -210,6 +353,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Multi-Track Controls
+    nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playClickSound();
+        loadTrack(currentTrackIndex + 1);
+    });
+
+    prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playClickSound();
+        loadTrack(currentTrackIndex - 1);
+    });
+
+    bgAudio.addEventListener('ended', () => {
+        loadTrack(currentTrackIndex + 1);
+    });
+
     // Enter Overlay Click
     enterOverlay.addEventListener('click', () => {
         playClickSound();
@@ -247,9 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
         profileCard.style.transform = `rotateY(0deg) rotateX(0deg)`;
     });
 
-    // ==========================================================================
-    // Three.js 3D WebGL Scene & Audio Reactive Engine
-    // ==========================================================================
+    // Three.js 3D WebGL Scene Engine
     function initThreeJS() {
         if (typeof THREE === 'undefined' || !CONFIG.threejs || !CONFIG.threejs.enabled) return;
 
@@ -272,13 +430,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const particleCount = CONFIG.threejs.particleCount || 150;
         const particleGeometry = new THREE.BufferGeometry();
         const positions = new Float32Array(particleCount * 3);
-        const scales = new Float32Array(particleCount);
 
         for (let i = 0; i < particleCount * 3; i += 3) {
             positions[i] = (Math.random() - 0.5) * 80;
             positions[i + 1] = (Math.random() - 0.5) * 80;
             positions[i + 2] = (Math.random() - 0.5) * 80;
-            scales[i / 3] = Math.random() * 2 + 1;
         }
 
         particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -294,7 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const particleSystem = new THREE.Points(particleGeometry, particleMaterial);
         scene.add(particleSystem);
 
-        // Create Floating 3D Geometric Polyhedrons (Icosahedrons & Torus Knots)
+        // Floating 3D Polyhedrons
         const shapesGroup = new THREE.Group();
         const shapeCount = CONFIG.threejs.shapeCount || 12;
         const geometries = [
@@ -353,21 +509,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         scene.add(shapesGroup);
 
-        // Window Resize Handler
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Animation Loop with Audio Reactivity
         let clock = new THREE.Clock();
 
         function animate() {
             requestAnimationFrame(animate);
             const elapsedTime = clock.getElapsedTime();
 
-            // Calculate Audio Bass Intensity if music is playing
             let audioBass = 0;
             if (isAudioPlaying && analyser && dataArray) {
                 analyser.getByteFrequencyData(dataArray);
@@ -375,28 +528,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let i = 0; i < 8; i++) {
                     sum += dataArray[i];
                 }
-                audioBass = (sum / 8) / 255; // Normalized 0 - 1
+                audioBass = (sum / 8) / 255;
             }
 
-            // Rotate and Pulse 3D Particles
             particleSystem.rotation.y = elapsedTime * 0.05;
             particleSystem.rotation.x = elapsedTime * 0.03;
             if (audioBass > 0) {
                 particleMaterial.size = 0.8 + audioBass * 0.6;
             }
 
-            // Animate 3D Polyhedrons (Rotation, Float & Audio Reactivity)
             shapeObjects.forEach(mesh => {
                 mesh.rotation.x += mesh.userData.rotSpeedX;
                 mesh.rotation.y += mesh.userData.rotSpeedY;
                 mesh.position.y += Math.sin(elapsedTime * 2 + mesh.userData.floatOffset) * 0.02;
 
-                // Scale pulse on audio bass hit
                 const pulseScale = mesh.userData.baseScale * (1 + audioBass * 0.45);
                 mesh.scale.set(pulseScale, pulseScale, pulseScale);
             });
 
-            // Smooth Parallax Camera Motion on Mouse Move
             camera.position.x += (mouseX * 0.01 - camera.position.x) * 0.05;
             camera.position.y += (-mouseY * 0.01 - camera.position.y) * 0.05;
             camera.lookAt(scene.position);
